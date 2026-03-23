@@ -6,8 +6,6 @@ import json
 import os
 import pickle
 import numpy as np
-import torch
-from torchvision import transforms, models
 
 app = FastAPI()
 
@@ -25,6 +23,9 @@ def _load_img_artifacts():
     global _img_checkpoint, _img_model, _img_classes
     if _img_model is not None and _img_classes is not None:
         return _img_model, _img_classes
+
+    import torch
+    from torchvision import models
 
     model_path = os.path.join(os.path.dirname(__file__), "img_model.pt")
     classes_path = os.path.join(os.path.dirname(__file__), "img_classes.json")
@@ -54,6 +55,7 @@ def _load_img_artifacts():
 
 
 def _img_transform(img_size: int):
+    from torchvision import transforms
     return transforms.Compose(
         [
             transforms.Resize(img_size + 32),
@@ -157,6 +159,7 @@ def predict(data: Input):
 
 @app.post("/predict-image")
 async def predict_image(file: UploadFile = File(...)):
+    import torch
     try:
         model, classes = _load_img_artifacts()
     except Exception as e:
